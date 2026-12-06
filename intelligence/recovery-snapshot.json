@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "source": "LOCAL_RECOVERY_REPORT_UNATTESTED",
+  "as_of_utc": "2026-12-06T16:04:49.769455+00:00",
+  "artifact_integrity": {
+    "expected": 32,
+    "reported_verified": 32,
+    "reported_unverified": 0,
+    "reported_checkpoints_verified": 30,
+    "reported_status": "COMPLETE_ROOT_VERIFIED"
+  },
+  "scientific_execution_authorized": false,
+  "live_trading_authorized": false
+}
