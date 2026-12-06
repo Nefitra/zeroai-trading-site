@@ -1,9 +1,19 @@
 "use strict";
 (() => {
   const el=id=>document.getElementById(id);
-  const keys=(o,k)=>o!==null && typeof o==="object" && !Array.isArray(o) && Object.keys(o).sort().join("|")===k.slice().sort().join("|");
+  const keys=(o,k)=>o!==null && typeof o==="object" && !Array.isArray(o) && Object.keys(o).length===k.length && k.every(x=>Object.prototype.hasOwnProperty.call(o,x));
   const require=(v)=>{if(!v)throw Error("Invalid telemetry");};
-  const time=(s,now)=>{require(typeof s==="string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/.test(s));const t=Date.parse(s);require(Number.isFinite(t)&&t<=now);return t;};
+  const time=(s,now)=>{
+    require(typeof s==="string");
+    const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,6})?(Z|[+-](\d{2}):(\d{2}))$/.exec(s);
+    require(m);
+    const [y,mo,d,h,mi,se]=m.slice(1,7).map(Number);
+    const leap=y%4===0&&(y%100!==0||y%400===0);
+    const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+    require(y>=1&&mo>=1&&mo<=12&&d>=1&&d<=days[mo-1]&&h<=23&&mi<=59&&se<=59);
+    require(m[7]==="Z"||(Number(m[8])<=23&&Number(m[9])<=59));
+    const t=Date.parse(s);require(Number.isFinite(t)&&t<=now);return t;
+  };
   function integrity(a){
     require(keys(a,["expected","reported_verified","reported_unverified","reported_checkpoints_verified","reported_status"]));
     const v=a.reported_verified,u=a.reported_unverified,c=a.reported_checkpoints_verified;
