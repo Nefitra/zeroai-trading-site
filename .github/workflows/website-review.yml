@@ -1,0 +1,38 @@
+name: Website review (read-only)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '**.html'
+      - '**.css'
+      - '**.js'
+      - 'tests/**'
+      - '.github/workflows/website-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: website-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  website-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Static public website tests
+        run: |
+          python3 tests/website_static.py
+          node --check site.js
+          node --check intelligence/event-telemetry.js
+          node --check intelligence/recovery-telemetry.js
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/zerotrade-browser" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/zerotrade-browser/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Isolated browser checks
+        env:
+          PLAYWRIGHT_ROOT: ${{ runner.temp }}/zerotrade-browser
+        run: node tests/website_browser.mjs
