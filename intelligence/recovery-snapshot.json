@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "LOCAL_RECOVERY_REPORT_UNATTESTED",
-  "as_of_utc": "2026-12-25T06:00:36.651649+00:00",
+  "as_of_utc": "2026-12-25T12:00:36.814684+00:00",
   "artifact_integrity": {
     "expected": 32,
     "reported_verified": 32,
